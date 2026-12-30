@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>IDForge – Student ID Card Generator</title>
+  <meta name="description" content="Professional CR80 Student Identity Card Generator with live preview, 4 templates, QR/barcode generation, print-ready PDF/PNG/JPG/SVG exports, and bulk CSV generation." />
+
+  <!-- Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet" />
+
+  <!-- Stylesheet -->
+  <link rel="stylesheet" href="style.css" />
+
+  <!-- Export & Code Libraries (CDN) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/jsbarcode@3.11.6/dist/JsBarcode.all.min.js" defer></script>
+  <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.min.js" defer></script>
+</head>
+<body>
+  <!-- Top Navy Navigation Bar -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <a href="#" class="brand" aria-label="IDForge Home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" width="22" height="22" fill="none">
+            <rect x="3" y="5" width="26" height="22" rx="4" fill="#ffffff" fill-opacity="0.16" stroke="#d4a024" stroke-width="2" />
+            <rect x="7" y="10" width="7" height="8" rx="1.5" fill="#d4a024" />
+            <rect x="17" y="10" width="8" height="2.2" rx="1.1" fill="#ffffff" />
+            <rect x="17" y="14.5" width="6" height="2.2" rx="1.1" fill="#9cc5de" />
+            <rect x="7" y="21" width="18" height="2" rx="1" fill="#ffffff" fill-opacity="0.7" />
+          </svg>
+        </span>
+        <span class="brand-name">IDForge</span>
+      </a>
+      <span class="brand-divider" aria-hidden="true"></span>
+      <span class="brand-subtitle">Student ID Card Generator</span>
+    </div>
+
+    <div class="topbar-right">
+      <nav class="topbar-nav" aria-label="Primary Navigation">
+        <button type="button" class="nav-link" id="navDashboardBtn">Dashboard</button>
+        <button type="button" class="nav-link active" id="navToolsBtn">Tools</button>
+      </nav>
+      <div class="admin-profile" id="adminProfileBtn" role="button" tabindex="0" aria-label="Admin Profile">
+        <span class="admin-avatar" aria-hidden="true">AD</span>
+        <span class="admin-label">Admin</span>
+        <svg viewBox="0 0 20 20" width="14" height="14" fill="currentColor" aria-hidden="true">
+          <path fill-rule="evenodd" d="M5.23 7.21a.75.75 0 011.06.02L10 11.168l3.71-3.938a.75.75 0 111.08 1.04l-4.25 4.5a.75.75 0 01-1.08 0l-4.25-4.5a.75.75 0 01.02-1.06z" clip-rule="evenodd" />
+        </svg>
+      </div>
+    </div>
+  </header>
+
+  <!-- Breadcrumb & Status Strip -->
+  <div class="subheader">
+    <nav class="breadcrumb" aria-label="Breadcrumb">
+      <span>Dashboard</span>
+      <span class="crumb-sep">&rsaquo;</span>
+      <span>Tools</span>
+      <span class="crumb-sep">&rsaquo;</span>
+      <strong id="breadcrumbCurrent">ID Card Generator</strong>
+    </nav>
+
+    <div class="subheader-right">
+      <span class="live-badge" title="Live canvas preview updates instantaneously">
+        <span class="live-dot"></span>
+        Live Preview Mode
+      </span>
+      <button type="button" class="icon-btn mobile-drawer-btn" id="toggleMobileControls" aria-label="Toggle controls panel" title="Toggle Controls">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M4 6h16M4 12h16M4 18h16" stroke-linecap="round" />
+        </svg>
+      </button>
+      <button type="button" class="icon-btn" id="helpInfoBtn" aria-label="Card specification info" title="CR80 Print Info">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 8A6 6 0 006 8c0 7-3 9-3 9h18s-3-2-3-9M13.73 21a2 2 0 01-3.46 0" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Main 3-Column Workspace -->
+  <main class="workspace" id="workspaceRoot">
+    <!-- Left Sidebar: Mode Switch, Templates, Student Form -->
+    <aside class="sidebar sidebar-left" id="leftSidebar" aria-label="Student Details and Templates">
+      <!-- Segmented Mode Switch -->
+      <div class="mode-tabs" role="tablist" aria-label="Generator Mode">
+        <button type="button" class="mode-tab active" data-mode="single" role="tab" aria-selected="true" id="tabSingleCard">
+          Single Card
+        </button>
+        <button type="button" class="mode-tab" data-mode="bulk" role="tab" aria-selected="false" id="tabBulkCsv">
+          Bulk CSV Upload
+        </button>
+      </div>
+
+      <!-- Template Selection -->
+      <section class="panel-section">
+        <h2 class="section-title">Templates</h2>
+        <div class="template-grid" id="templateGrid" role="radiogroup" aria-label="ID Card Templates">
+          <button type="button" class="template-thumb active" data-template="modern" role="radio" aria-checked="true" title="Modern University Template">
+            <canvas class="mini-thumb-canvas" data-thumb="modern" width="96" height="152"></canvas>
+            <span class="thumb-label">Modern Univ.</span>
+          </button>
+          <button type="button" class="template-thumb" data-template="corporate" role="radio" aria-checked="false" title="Corporate Student Template">
+            <canvas class="mini-thumb-canvas" data-thumb="corporate" width="96" height="152"></canvas>
+            <span class="thumb-label">Corporate</span>
+          </button>
+          <button type="button" class="template-thumb" data-template="minimal" role="radio" aria-checked="false" title="Minimal White Template">
+            <canvas class="mini-thumb-canvas" data-thumb="minimal" width="96" height="152"></canvas>
+            <span class="thumb-label">Minimal White</span>
+          </button>
+          <button type="button" class="template-thumb" data-template="premium" role="radio" aria-checked="false" title="Premium Blue and Gold Template">
+            <canvas class="mini-thumb-canvas" data-thumb="premium" width="96" height="152"></canvas>
+            <span class="thumb-label">Blue &amp; Gold</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Single Card Form -->
+      <div id="singleFormContainer">
+        <section class="panel-section">
+          <h2 class="section-title">Student Details</h2>
+          <form id="idForm" novalidate>
+            <div class="form-group">
+              <label for="institutionName">Institution Name <span class="req">*</span></label>
+              <input type="text" id="institutionName" name="institutionName" value="METROPOLIS UNIVERSITY" placeholder="e.g. Metropolis University" required maxlength="60" />
+              <span class="field-error" id="err-institutionName"></span>
+            </div>
+
+            <div class="form-group">
+              <label for="studentName">Student Name <span class="req">*</span></label>
+              <input type="text" id="studentName" name="studentName" value="Emily Watson" placeholder="Full legal name" required maxlength="45" />
+              <span class="field-error" id="err-studentName"></span>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="studentId">Roll No. / ID <span class="req">*</span></label>
+                <input type="text" id="studentId" name="studentId" value="MU-2026-4891" placeholder="MU-2026-0001" required maxlength="24" />
+                <span class="field-error" id="err-studentId"></span>
+              </div>
+              <div class="form-group">
+                <label for="bloodGroup">Blood Group</label>
+                <select id="bloodGroup" name="bloodGroup">
+                  <option value="O+" selected>O+</option>
+                  <option value="O-">O-</option>
+                  <option value="A+">A+</option>
+                  <option value="A-">A-</option>
+                  <option value="B+">B+</option>
+                  <option value="B-">B-</option>
+                  <option value="AB+">AB+</option>
+                  <option value="AB-">AB-</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="department">Course / Department <span class="req">*</span></label>
+              <input type="text" id="department" name="department" value="Computer Science" placeholder="e.g. Computer Science" required maxlength="42" />
+              <span class="field-error" id="err-department"></span>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="batch">Academic Batch</label>
+                <input type="text" id="batch" name="batch" value="2024-2028" placeholder="2024-2028" maxlength="20" />
+              </div>
+              <div class="form-group">
+                <label for="validUntil">Valid Till <span class="req">*</span></label>
+                <input type="text" id="validUntil" name="validUntil" value="June 2028" placeholder="June 2028" required maxlength="24" />
+                <span class="field-error" id="err-validUntil"></span>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="dob">Date of Birth</label>
+                <input type="date" id="dob" name="dob" value="2005-08-14" />
+              </div>
+              <div class="form-group">
+                <label for="phone">Phone Number</label>
+                <input type="tel" id="phone" name="phone" value="+1 (555) 239-4810" placeholder="+1 555-0100" maxlength="22" />
+                <span class="field-error" id="err-phone"></span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="email">Email Address</label>
+              <input type="email" id="email" name="email" value="emily.watson@metropolis.edu" placeholder="student@university.edu" maxlength="60" />
+              <span class="field-error" id="err-email"></span>
+            </div>
+          </form>
+        </section>
+
+        <!-- Photo, Logo & Signature Uploads -->
+        <section class="panel-section">
+          <h2 class="section-title">Photo &amp; Signature</h2>
+          <div class="upload-grid">
+            <label class="upload-box" for="photoUpload" id="photoDropZone">
+              <input type="file" id="photoUpload" accept="image/png,image/jpeg,image/webp" hidden />
+              <img id="photoPreviewThumb" src="assets/default-student.png" alt="Student photo thumbnail" class="upload-thumb" />
+              <span class="upload-meta">
+                <strong>Student Photo</strong>
+                <small>JPG, PNG &bull; max 5MB</small>
+              </span>
+            </label>
+
+            <label class="upload-box upload-box-compact" for="signatureUpload" id="sigDropZone">
+              <input type="file" id="signatureUpload" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden />
+              <span class="upload-icon-wrap" id="sigPreviewIcon">
+                <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+                  <path d="M12 19l7-7 3 3-7 7-3-3z" />
+                  <path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z" />
+                  <path d="M2 2l7.586 7.586" />
+                </svg>
+              </span>
+              <span class="upload-meta">
+                <strong id="sigUploadLabel">Upload Signature</strong>
+                <small>Transparent PNG ideal</small>
+              </span>
+            </label>
+
+            <label class="upload-box upload-box-compact" for="logoUpload" id="logoDropZone">
+              <input type="file" id="logoUpload" accept="image/png,image/jpeg,image/webp,image/svg+xml" hidden />
+              <img id="logoPreviewThumb" src="assets/logo.png" alt="Institution logo thumbnail" class="upload-thumb upload-thumb-logo" />
+              <span class="upload-meta">
+                <strong>University Logo</strong>
+                <small>Replace crest emblem</small>
+              </span>
+            </label>
+          </div>
+        </section>
+
+        <!-- Color Theme & Code Quick Toggle -->
+        <section class="panel-section">
+          <div class="section-inline-row">
+            <h2 class="section-title mb-0">Bar / QR Code</h2>
+            <label class="switch" title="Toggle both Barcode and QR Code">
+              <input type="checkbox" id="toggleBothCodes" checked />
+              <span class="slider"></span>
+            </label>
+          </div>
+        </section>
+
+        <section class="panel-section">
+          <h2 class="section-title">Color Theme</h2>
+          <div class="theme-swatches" id="themeSwatches" role="radiogroup" aria-label="Color Theme Swatches">
+            <button type="button" class="swatch active" data-theme="navy-gold" title="Navy & Gold" style="--sw-p:#132b45;--sw-s:#1b7a98;--sw-a:#d4a024;"></button>
+            <button type="button" class="swatch" data-theme="royal-blue" title="Royal Blue" style="--sw-p:#1d3a8a;--sw-s:#2563eb;--sw-a:#f59e0b;"></button>
+            <button type="button" class="swatch" data-theme="emerald" title="Emerald Academic" style="--sw-p:#0f4c3a;--sw-s:#15803d;--sw-a:#d9a441;"></button>
+            <button type="button" class="swatch" data-theme="crimson" title="Crimson Heritage" style="--sw-p:#6b1d2f;--sw-s:#9f1239;--sw-a:#e0b054;"></button>
+            <button type="button" class="swatch" data-theme="slate" title="Modern Slate" style="--sw-p:#1e293b;--sw-s:#0284c7;--sw-a:#94a3b8;"></button>
+            <button type="button" class="swatch" data-theme="indigo" title="Deep Indigo" style="--sw-p:#2e1065;--sw-s:#4f46e5;--sw-a:#eab308;"></button>
+            <label class="swatch swatch-custom" title="Custom Primary Color">
+              <input type="color" id="customPrimaryColor" value="#132b45" aria-label="Pick custom primary color" />
+              <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+                <circle cx="12" cy="12" r="9" />
+                <path d="M12 7v10M7 12h10" />
+              </svg>
+            </label>
+          </div>
+        </section>
+      </div>
+
+      <!-- Bulk Sidebar Info (shown when Bulk CSV tab is active) -->
+      <div id="bulkSidebarInfo" class="hidden">
+        <section class="panel-section">
+          <h2 class="section-title">CSV Upload</h2>
+          <label class="csv-dropzone" for="csvFileInput" id="csvDropzone">
+            <input type="file" id="csvFileInput" accept=".csv,text/csv" hidden />
+            <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+              <polyline points="14 2 14 8 20 8" />
+              <line x1="12" y1="18" x2="12" y2="12" />
+              <polyline points="9 15 12 12 15 15" />
+            </svg>
+            <strong>Drop CSV file here</strong>
+            <span>or click to browse</span>
+          </label>
+          <button type="button" class="btn btn-outline btn-block mt-12" id="downloadSampleCsvBtn">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" stroke-linecap="round" stroke-linejoin="round" />
+            </svg>
+            Download Sample CSV
+          </button>
+          <div class="csv-columns-hint">
+            <p><strong>Supported columns:</strong></p>
+            <code>name, student_id, department, batch, blood_group, valid_until, dob, email, phone, institution</code>
+          </div>
+          <div class="bulk-summary hidden" id="bulkSummary">
+            <span id="bulkCountLabel">0 students loaded</span>
+            <button type="button" class="link-btn" id="clearBulkBtn">Clear</button>
+          </div>
+        </section>
+      </div>
+    </aside>
+
+    <!-- Center Workspace: Live Card Preview / Bulk Gallery -->
+    <section class="preview-stage" aria-label="Live ID Card Preview">
+      <!-- Single Card Preview View -->
+      <div id="singlePreviewView" class="single-preview-view">
+        <div class="stage-top-bar">
+          <div class="side-toggle" role="group" aria-label="Card Side">
+            <span class="side-label active" id="labelFront">FRONT</span>
+            <label class="switch switch-pill" aria-label="Switch between front and back side">
+              <input type="checkbox" id="cardSideToggle" />
+              <span class="slider"></span>
+            </label>
+            <span class="side-label" id="labelBack">BACK</span>
+          </div>
+        </div>
+
+        <div class="card-blueprint" id="cardBlueprint">
+          <div class="spec-label spec-top" id="specTopLabel">
+            CR80 Standard &bull; 85.6mm &times; 54mm &bull; 300 DPI
+          </div>
+
+          <div class="canvas-guide-wrap" id="canvasGuideWrap">
+            <!-- Corner guideline ticks -->
+            <span class="guide-h guide-top"></span>
+            <span class="guide-h guide-bottom"></span>
+            <span class="guide-v guide-left"></span>
+            <span class="guide-v guide-right"></span>
+
+            <div class="card-frame" id="cardFrame">
+              <canvas id="idCardCanvas" width="638" height="1011" aria-label="Live Student ID Card Canvas"></canvas>
+            </div>
+
+            <div class="spec-label spec-right" id="specSideLabel">
+              Subtle<br />Guidelines<br />(Vertical)
+            </div>
+          </div>
+
+          <div class="validation-banner hidden" id="validationBanner" role="alert"></div>
+          <p class="stage-hint">
+            All changes update in real time &bull; Exports rendered cleanly at 300 DPI
+          </p>
+        </div>
+      </div>
+
+      <!-- Bulk CSV Gallery View -->
+      <div id="bulkPreviewView" class="bulk-preview-view hidden">
+        <div class="bulk-header">
+          <div>
+            <h2>Bulk Student ID Cards</h2>
+            <p class="muted" id="bulkSubtext">Upload a CSV file on the left or load sample records to generate multiple ID cards instantly.</p>
+          </div>
+          <div class="bulk-actions">
+            <button type="button" class="btn btn-outline" id="loadDemoBulkBtn">Load Demo Dataset (6)</button>
+            <button type="button" class="btn btn-primary" id="bulkExportPdfBtn" disabled>
+              Export A4 Print Sheet (PDF)
+            </button>
+          </div>
+        </div>
+
+        <div class="bulk-empty" id="bulkEmptyState">
+          <div class="bulk-empty-icon">
+            <svg viewBox="0 0 24 24" width="42" height="42" fill="none" stroke="currentColor" stroke-width="1.5">
+              <rect x="3" y="4" width="18" height="16" rx="2" />
+              <line x1="7" y1="9" x2="17" y2="9" />
+              <line x1="7" y1="13" x2="13" y2="13" />
+              <line x1="7" y1="17" x2="11" y2="17" />
+            </svg>
+          </div>
+          <h3>No student records loaded yet</h3>
+          <p>Drop a CSV file in the left sidebar or click <strong>Load Demo Dataset</strong> to preview a full batch of ID cards using your selected template and color theme.</p>
+        </div>
+
+        <div class="bulk-grid hidden" id="bulkGrid"></div>
+      </div>
+    </section>
+
+    <!-- Right Sidebar: Actions & Export -->
+    <aside class="sidebar sidebar-right" id="rightSidebar" aria-label="Actions and Export Options">
+      <h2 class="panel-heading">Action &amp; Export</h2>
+
+      <!-- Orientation Toggle -->
+      <div class="action-group">
+        <button type="button" class="export-option-btn orientation-btn" id="orientationToggleBtn">
+          <span class="opt-icon">
+            <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="4" y="2" width="11" height="15" rx="2" />
+              <rect x="10" y="10" width="11" height="10" rx="2" fill="var(--surface)" />
+            </svg>
+          </span>
+          <span class="opt-text">
+            <strong>Card Orientation</strong>
+            <small id="orientationStatus">Portrait (54 &times; 85.6mm)</small>
+          </span>
+        </button>
+      </div>
+
+      <!-- Export Formats -->
+      <section class="action-group">
+        <h3 class="section-title">Export Formats</h3>
+        <div class="export-list">
+          <button type="button" class="export-option-btn" id="exportPdfBtn">
+            <span class="opt-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z" />
+                <polyline points="14 2 14 8 20 8" />
+                <path d="M9 15h6M9 11h3" />
+              </svg>
+            </span>
+            <span class="opt-text">
+              <strong>Print-Ready PDF</strong>
+              <small>CR80 Front &amp; Back</small>
+            </span>
+          </button>
+
+          <button type="button" class="export-option-btn" id="exportPngBtn">
+            <span class="opt-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <circle cx="8.5" cy="8.5" r="1.5" />
+                <polyline points="21 15 16 10 5 21" />
+              </svg>
+            </span>
+            <span class="opt-text">
+              <strong>PNG (CR80)</strong>
+              <small>High-Res 300 DPI</small>
+            </span>
+          </button>
+
+          <button type="button" class="export-option-btn" id="exportJpgBtn">
+            <span class="opt-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="3" width="18" height="18" rx="2" />
+                <path d="M3 16l5-5 4 4 3-3 6 6" />
+              </svg>
+            </span>
+            <span class="opt-text">
+              <strong>JPG (CR80)</strong>
+              <small>Compressed Photo</small>
+            </span>
+          </button>
+
+          <button type="button" class="export-option-btn" id="exportSvgBtn">
+            <span class="opt-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+                <polyline points="16 18 22 12 16 6" />
+                <polyline points="8 6 2 12 8 18" />
+              </svg>
+            </span>
+            <span class="opt-text">
+              <strong>SVG Vector</strong>
+              <small>Scalable Markup</small>
+            </span>
+          </button>
+
+          <button type="button" class="export-option-btn" id="bulkPrintSheetBtn">
+            <span class="opt-icon">
+              <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="3" width="7" height="7" rx="1" />
+                <rect x="14" y="3" width="7" height="7" rx="1" />
+                <rect x="3" y="14" width="7" height="7" rx="1" />
+                <rect x="14" y="14" width="7" height="7" rx="1" />
+              </svg>
+            </span>
+            <span class="opt-text">
+              <strong>Bulk Print Sheet</strong>
+              <small>A4 Grid Layout</small>
+            </span>
+          </button>
+        </div>
+      </section>
+
+      <!-- Primary CTAs -->
+      <div class="action-group cta-stack">
+        <button type="button" class="btn btn-primary btn-block" id="downloadCardBtn">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4M7 10l5 5 5-5M12 15V3" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          Download Card
+        </button>
+
+        <button type="button" class="btn btn-outline btn-block" id="printCardBtn">
+          <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2">
+            <polyline points="6 9 6 2 18 2 18 9" />
+            <path d="M6 18H4a2 2 0 01-2-2v-5a2 2 0 012-2h16a2 2 0 012 2v5a2 2 0 01-2 2h-2" />
+            <rect x="6" y="14" width="12" height="8" />
+          </svg>
+          Send to Printer
+        </button>
+
+        <button type="button" class="btn btn-ghost btn-block" id="resetFormBtn">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 12a9 9 0 109-9 9.75 9.75 0 00-6.74 2.74L3 8" stroke-linecap="round" stroke-linejoin="round" />
+            <path d="M3 3v5h5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+          Reset Form
+        </button>
+      </div>
+
+      <!-- Security & Code Toggles -->
+      <section class="action-group toggle-list">
+        <div class="toggle-item">
+          <span class="toggle-label">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+              <path d="M9 12l2 2 4-4" />
+            </svg>
+            <span>Security Watermark &amp; Hologram</span>
+          </span>
+          <label class="switch">
+            <input type="checkbox" id="toggleWatermark" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-item">
+          <span class="toggle-label">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
+              <rect x="3" y="3" width="7" height="7" />
+              <rect x="14" y="3" width="7" height="7" />
+              <rect x="3" y="14" width="7" height="7" />
+              <rect x="14" y="14" width="3" height="3" />
+              <rect x="18" y="18" width="3" height="3" />
+            </svg>
+            <span>Enable QR Code</span>
+          </span>
+          <label class="switch">
+            <input type="checkbox" id="toggleQrCode" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="toggle-item">
+          <span class="toggle-label">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M3 5v14M7 5v14M10 5v14M14 5v14M17 5v14M21 5v14" />
+            </svg>
+            <span>Enable Barcode</span>
+          </span>
+          <label class="switch">
+            <input type="checkbox" id="toggleBarcode" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+      </section>
+    </aside>
+  </main>
+
+  <!-- Dedicated Print Area (shown only when printing) -->
+  <div id="printContainer" class="print-only" aria-hidden="true">
+    <div class="print-card-sheet">
+      <div class="print-card-slot">
+        <p class="print-slot-label">FRONT SIDE (CR80: 85.6mm &times; 54mm)</p>
+        <img id="printFrontImg" alt="Front ID Card" />
+      </div>
+      <div class="print-card-slot">
+        <p class="print-slot-label">BACK SIDE (CR80: 85.6mm &times; 54mm)</p>
+        <img id="printBackImg" alt="Back ID Card" />
+      </div>
+    </div>
+  </div>
+
+  <!-- Info Modal -->
+  <div class="modal-backdrop hidden" id="infoModal" role="dialog" aria-modal="true" aria-labelledby="infoModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="infoModalTitle">CR80 Print Specifications</h3>
+        <button type="button" class="icon-btn" id="closeInfoModal" aria-label="Close modal">&times;</button>
+      </div>
+      <div class="modal-body">
+        <ul class="spec-list">
+          <li><strong>Card Standard:</strong> ISO/IEC 7810 ID-1 (CR80)</li>
+          <li><strong>Physical Size:</strong> 85.60 mm &times; 53.98 mm (3.370 &times; 2.125 in)</li>
+          <li><strong>Resolution:</strong> 300 DPI (1011 &times; 638 px Landscape / 638 &times; 1011 px Portrait)</li>
+          <li><strong>Privacy:</strong> 100% client-side browser processing. No student data leaves your device.</li>
+        </ul>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-primary" id="okInfoModal">Got it</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div class="toast-stack" id="toastStack" aria-live="polite"></div>
+
+  <!-- App Logic -->
+  <script src="script.js" defer></script>
+</body>
+</html>
